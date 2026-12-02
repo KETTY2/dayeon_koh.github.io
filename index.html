@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayeon Koh</title>
+<meta name="description" content="Dayeon Koh, M.S. student in Electrical and Computer Engineering at Seoul National University. 3D Gaussian Splatting, specular-aware scene editing, illumination modeling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column; every dated entry sits on a two-track grid (date rail | content). */
+:root {
+  --bg: #f5f7f9;
+  --surface: #ffffff;
+  --ink: #15212b;
+  --muted: #5a6975;
+  --line: #d9e0e6;
+  --accent: #0b6f85;
+  --accent-soft: #e2f1f4;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --col: 46rem;
+  --rail: 8.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f161c;
+    --surface: #161f27;
+    --ink: #e4eaef;
+    --muted: #93a2ae;
+    --line: #27333d;
+    --accent: #62c6d8;
+    --accent-soft: #15303a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f161c;
+  --surface: #161f27;
+  --ink: #e4eaef;
+  --muted: #93a2ae;
+  --line: #27333d;
+  --accent: #62c6d8;
+  --accent-soft: #15303a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: var(--col); margin: 0 auto; padding: 0.7rem 1.25rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.25rem;
+}
+.home {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.15rem;
+  color: var(--ink); text-decoration: none; margin-right: auto;
+}
+.topbar nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.topbar nav a {
+  font-size: 0.875rem; color: var(--muted); text-decoration: none;
+}
+.topbar nav a:hover { color: var(--accent); }
+
+/* ---------- page ---------- */
+main { max-width: var(--col); margin: 0 auto; padding: 0 1.25rem; }
+section { padding: 2.75rem 0 0; }
+section > h2 {
+  font-family: var(--font-mono); font-weight: 500; font-size: 0.8rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); margin-bottom: 1.4rem;
+}
+
+/* ---------- intro ---------- */
+.intro { padding-top: 3rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start; }
+.intro h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -0.01em; }
+.role { margin-top: 0.5rem; color: var(--muted); }
+.bio { margin-top: 1.1rem; max-width: 34rem; }
+.links { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-size: 0.875rem; font-weight: 500; text-decoration: none;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.75rem;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+.portrait {
+  width: 10.5rem; height: 10.5rem; border-radius: 10px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.portrait canvas, .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.facts {
+  margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+}
+.facts div { padding: 0.9rem 1.1rem; min-width: 0; }
+.facts div + div { border-left: 1px solid var(--line); }
+.facts dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.facts dd { margin: 0.3rem 0 0; font-size: 0.92rem; line-height: 1.45; }
+dl { margin: 0; }
+
+/* ---------- entries ---------- */
+.entries { display: grid; gap: 1.6rem; }
+.entry { display: grid; grid-template-columns: var(--rail) 1fr; gap: 0.25rem 1.25rem; }
+.when { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
+.entry h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.4; }
+.where { color: var(--muted); font-size: 0.94rem; font-style: italic; }
+.entry ul { list-style: none; margin-top: 0.45rem; display: grid; gap: 0.3rem; }
+.entry li { position: relative; padding-left: 1rem; font-size: 0.95rem; }
+.entry li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+.entry li b { font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0.1rem 0.45rem; }
+
+/* ---------- publications ---------- */
+.pubs { list-style: none; counter-reset: pub; display: grid; gap: 1.8rem; }
+.pubs > li { counter-increment: pub; display: grid; grid-template-columns: var(--rail) 1fr; gap: 0.25rem 1.25rem; }
+.pubs > li::before {
+  content: "[" counter(pub) "]"; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.25rem;
+}
+.pub-title { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; line-height: 1.3; }
+.authors { margin-top: 0.25rem; font-size: 0.95rem; }
+.authors b { font-weight: 600; }
+.venue { margin-top: 0.15rem; font-size: 0.9rem; color: var(--muted); }
+.venue em { color: var(--ink); }
+.status { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0.05rem 0.4rem; margin-left: 0.4rem; white-space: nowrap; }
+.pubs ul { list-style: none; margin-top: 0.6rem; display: grid; gap: 0.3rem; }
+.pubs ul li { position: relative; padding-left: 1rem; font-size: 0.95rem; }
+.pubs ul li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+.pubs ul li b { font-weight: 600; }
+
+/* ---------- contact ---------- */
+.contact { display: grid; gap: 0.5rem; }
+.contact-row { display: grid; grid-template-columns: var(--rail) 1fr; gap: 0.25rem 1.25rem; }
+.contact-row span:first-child { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.2rem; }
+.contact-row span:last-child { overflow-wrap: anywhere; }
+
+footer {
+  max-width: var(--col); margin: 3.5rem auto 0; padding: 1.25rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 0.82rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem;
+}
+
+@media (max-width: 640px) {
+  :root { --rail: 1fr; }
+  .intro { grid-template-columns: 1fr; }
+  .portrait { order: -1; width: 7.5rem; height: 7.5rem; }
+  .facts { grid-template-columns: 1fr; }
+  .facts div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .entry, .pubs > li, .contact-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="home" href="#top">Dayeon Koh</a>
+    <nav aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#teaching">Teaching</a>
+      <a href="#awards">Awards</a>
+      <a href="#activities">Activities</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="intro">
+    <div>
+      <h1>Dayeon Koh</h1>
+      <p class="role">M.S. student, Electrical and Computer Engineering<br>Seoul National University</p>
+      <p class="bio">I work on 3D Gaussian Splatting at the Cognitive Machine Learning Lab, advised by Prof. Jungwoo Lee. My research covers specular-aware scene editing, sharper reconstruction in sparsely observed regions, and explicit light modeling for Gaussian scenes.</p>
+      <div class="links">
+        <a class="btn" href="mailto:dayeon622@snu.ac.kr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+          dayeon622@snu.ac.kr
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/dayeon-koh-0b69a5355/">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.6h.06c.53-.95 1.82-1.95 3.75-1.95 4 0 4.74 2.5 4.74 5.75v5.6h-4v-4.96c0-1.18-.02-2.7-1.72-2.7-1.72 0-1.98 1.28-1.98 2.61v5.05h-4v-11Z"></path></svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+    <!-- To use a photo: replace the <canvas> with <img src="profile.jpg" alt="Dayeon Koh"> -->
+    <div class="portrait"><canvas id="splats" width="336" height="336" role="img" aria-label="Abstract field of Gaussian splats"></canvas></div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Now</dt><dd>Graduate researcher at the Cognitive Machine Learning Lab, SNU</dd></div>
+    <div><dt>Research</dt><dd>3D Gaussian Splatting, specular reflection, illumination modeling, diffusion models</dd></div>
+    <div><dt>Study</dt><dd>M.S. in ECE, SNU (Sep. 2025 to present)<br>B.S. in ECE, SNU (2020 to 2025)</dd></div>
+  </dl>
+
+  <section id="research">
+    <h2>Research interests</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Direction 01</div>
+        <div>
+          <h3>Gaussian Lights</h3>
+          <ul>
+            <li>Represent scene lighting with explicit Gaussian light primitives, extending Gaussian Splatting beyond environment-only illumination.</li>
+            <li>Enable more expressive rendering of complex scenes with internal, localized, or spatially varying light sources.</li>
+          </ul>
+          <div class="tags"><span class="tag">3DGS</span><span class="tag">Illumination Modeling</span></div>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Direction 02</div>
+        <div>
+          <h3>Specular-Aware Video Diffusion in 3D Scenes</h3>
+          <ul>
+            <li>Integrate SE-GS's specular-aware reflection model into a diffusion-based framework to synthesize dynamic 3D scenes.</li>
+            <li>Replace Gaussian diffusion noise with 3D Gaussian primitives to generate 3D videos with moving objects and coherent, view-dependent reflections.</li>
+          </ul>
+          <div class="tags"><span class="tag">Diffusion Models</span><span class="tag">3DGS</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="publications">
+    <h2>Publications</h2>
+    <ol class="pubs">
+      <li>
+        <div>
+          <p class="pub-title">SE-GS: Specular-Aware Editing in 3D Gaussian Splatting</p>
+          <p class="authors"><b>DaYeon Koh</b> and Jungwoo Lee</p>
+          <p class="venue"><em>arXiv</em> <span class="status">Preprint</span></p>
+          <ul>
+            <li><b>Objective.</b> Represent location-dependent specular reflection when cloning objects to a new position, in real time and with high fidelity.</li>
+            <li><b>Position-dependent specularity.</b> A hybrid model combines global cube maps for specular intensity with Environment Gaussians for color, and recombines them adaptively by location.</li>
+            <li><b>Efficient editing.</b> Instant object duplication using a 2D Gaussian Splatting (2DGS) geometry base and material-aware binary masks, with ray tracing simplified through Environment Gaussians and cube maps.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div>
+          <p class="pub-title">Resolving Peripheral Blur in 3D Gaussian Splatting via Adaptive Absolute-Gradient Splitting</p>
+          <p class="authors"><b>DaYeon Koh</b> and Jungwoo Lee</p>
+          <p class="venue"><em>CVPR</em> 2027 <span class="status">Under review</span></p>
+          <ul>
+            <li><b>Objective.</b> Recover sharp fine details in sparsely observed peripheral regions by overcoming persistent large, elongated Gaussians.</li>
+            <li><b>Root-cause analysis.</b> Insufficient Gaussian splitting, rather than optimization failure, is the primary bottleneck behind blurry peripheral reconstructions.</li>
+            <li><b>Absolute-gradient splitting.</b> A cancellation-ratio-guided multi-splitting strategy that adapts splitting to each scene.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="experience">
+    <h2>Research experience</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Sep. 2025 – Present</div>
+        <div>
+          <h3>Graduate Researcher</h3>
+          <p class="where">Cognitive Machine Learning Lab (CML), SNU · Advisor: Prof. Jungwoo Lee</p>
+          <ul>
+            <li>Developed a scene editing framework based on 3D Gaussian Splatting that accurately models specular reflections from surrounding environments.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Jul. 2024 – Nov. 2024</div>
+        <div>
+          <h3>Undergraduate Research Intern</h3>
+          <p class="where">Data Science &amp; Artificial Intelligence Laboratory (DSAIL), SNU · Advisor: Prof. Sungroh Yoon</p>
+          <ul>
+            <li>Investigated optimization techniques for Large Language Models that use complex-valued parameters.</li>
+            <li>Developed a simplified computation strategy that reduces the overhead of complex-valued operations while maintaining equivalent model performance.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Jul. 2023 – Aug. 2023</div>
+        <div>
+          <h3>Undergraduate Research Intern</h3>
+          <p class="where">Laboratory of Emerging Electronics &amp; Optoelectronics (Lab EEE), SNU · Advisor: Prof. Chul-Ho Lee</p>
+          <ul>
+            <li>Studied contact resistance issues and baseline engineering solutions for 2D semiconductor devices.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Sep. 2025 – Present</div>
+        <div>
+          <h3>M.S. in Electrical and Computer Engineering</h3>
+          <p class="where">Seoul National University, Seoul, Republic of Korea</p>
+          <ul><li>Advisor: Prof. Jungwoo Lee (Cognitive Machine Learning Lab)</li></ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Mar. 2020 – Aug. 2025</div>
+        <div>
+          <h3>B.S. in Electrical and Computer Engineering</h3>
+          <p class="where">Seoul National University, Seoul, Republic of Korea</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Selected projects</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Computer Architecture</div>
+        <div>
+          <h3>VGG-Net Accelerator on FPGA</h3>
+          <ul>
+            <li>Designed and implemented a VGG-Net hardware accelerator in Verilog on FPGA.</li>
+            <li>Applied layer fusion across convolution, pooling, and fully connected layers, achieving the <b>fastest inference speed (1st place)</b> among all teams.</li>
+          </ul>
+          <div class="tags"><span class="tag">Verilog</span><span class="tag">FPGA</span></div>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Embedded System Design</div>
+        <div>
+          <h3>CUDA-Based Diffusion Inference Acceleration</h3>
+          <ul>
+            <li>Accelerated diffusion model inference using CUDA-based parallel programming.</li>
+            <li>Improved GPU utilization and learned practical optimization techniques for efficient deep learning inference.</li>
+          </ul>
+          <div class="tags"><span class="tag">CUDA</span><span class="tag">GPU Computing</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="teaching">
+    <h2>Teaching</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Sep. 2026 – Present</div>
+        <div>
+          <h3>Teaching Assistant, Basics of Deep Learning</h3>
+          <p class="where">Department of Electrical and Computer Engineering, Seoul National University</p>
+          <ul><li>Support students by answering questions and clarifying course concepts.</li></ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Jul. 2024</div>
+        <div>
+          <h3>Summer Camp Mentor</h3>
+          <p class="where">Hanseong Sonjaehan Scholarship Foundation</p>
+          <ul><li>Mentored high school scholarship recipients during the Hanseong Nobel Scholars Summer Camp.</li></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="awards">
+    <h2>Honors and awards</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Feb. 2021</div>
+        <div>
+          <h3>Third Prize, 2022 Get-Feel Camp</h3>
+          <p class="where">Korea Advanced Institute of Science and Technology (KAIST)</p>
+          <ul><li>Team presentation proposing metaverse service applications from an electrical engineering perspective, with a focus on automotive power semiconductor simulation.</li></ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">2016</div>
+        <div>
+          <h3>Bronze Prize, Korean Mathematical Olympiad (KMO), Middle School Division</h3>
+          <p class="where">Korean Mathematical Society</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="activities">
+    <h2>Activities and volunteering</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="when">Apr. 2026 – Oct. 2026</div>
+        <div>
+          <h3>Volunteer Member</h3>
+          <p class="where">Haeyul Youth Volunteer Group, Haeyul Law Firm</p>
+          <ul><li>Participated in community service and social contribution activities.</li></ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">2023</div>
+        <div>
+          <h3>Student Council Executive and Event MC</h3>
+          <p class="where">ECE Student Council, Seoul National University</p>
+          <ul><li>Hosted performances as MC during the department Membership Training (MT).</li></ul>
+        </div>
+      </article>
+      <article class="entry">
+        <div class="when">Mar. 2021 – Dec. 2022</div>
+        <div>
+          <h3>Violinist</h3>
+          <p class="where">SNU Philharmonic Orchestra, Seoul National University</p>
+          <ul><li>Performed in regular concerts and university events.</li></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <div class="contact">
+      <div class="contact-row"><span>Email</span><span><a href="mailto:dayeon622@snu.ac.kr">dayeon622@snu.ac.kr</a></span></div>
+      <div class="contact-row"><span>LinkedIn</span><span><a href="https://www.linkedin.com/in/dayeon-koh-0b69a5355/">linkedin.com/in/dayeon-koh-0b69a5355</a></span></div>
+      <div class="contact-row"><span>Address</span><span>Seoul National University, 1 Gwanak-ro, Gwanak-gu, Seoul 08826, Republic of Korea</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>© 2026 Dayeon Koh</span>
+  <span>Updated December 2026</span>
+</footer>
+
+<script>
+// Portrait placeholder: a fixed field of anisotropic 2D Gaussians with one specular highlight.
+(function () {
+  var c = document.getElementById('splats');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function rgb(hex) {
+    var h = hex.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function draw() {
+    var W = c.width, H = c.height, seed = 622;
+    function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    var a = rgb(token('--accent') || '#0b6f85'), ink = rgb(token('--ink') || '#15212b');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = token('--surface') || '#fff';
+    ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 70; i++) {
+      // splats cluster on a tilted ellipse, loosely suggesting an object surface
+      var t = rnd() * Math.PI * 2, r = 0.55 + rnd() * 0.5;
+      var x = W / 2 + Math.cos(t) * 95 * r + (rnd() - 0.5) * 40;
+      var y = H / 2 + Math.sin(t) * 120 * r + (rnd() - 0.5) * 40;
+      var s = 14 + rnd() * 34, col = rnd() < 0.72 ? a : ink, alpha = 0.10 + rnd() * 0.22;
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(t + Math.PI / 2 + (rnd() - 0.5)); ctx.scale(1, 0.28 + rnd() * 0.5);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, s);
+      g.addColorStop(0, 'rgba(' + col + ',' + alpha + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    var hl = ctx.createRadialGradient(118, 104, 0, 118, 104, 46);
+    hl.addColorStop(0, 'rgba(255,255,255,0.85)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, 0, W, H);
+  }
+  draw();
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', draw);
+  }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+</body>
+</html>

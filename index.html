@@ -91,7 +91,7 @@ dl { margin: 0; }
 .tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0.1rem 0.45rem; }
 
 /* ---------- publications (featured) ---------- */
-#publications { padding-top: 3rem; }
+#publications { padding-top: 3rem; width: min(70.7rem, calc((100vw - 2.5rem) * 0.8415)); margin-left: 50%; transform: translateX(-50%); }
 #publications > h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; letter-spacing: -0.01em; text-transform: none; color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; margin-bottom: 1.8rem; }
 .pubs { list-style: none; counter-reset: pub; display: grid; gap: 2.6rem; }
 .pubs > li { counter-increment: pub; display: grid; grid-template-columns: var(--rail) 1fr; gap: 0.25rem 1.25rem; padding: 1.4rem 1.4rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; }
@@ -106,9 +106,15 @@ dl { margin: 0; }
 .pubs ul li { position: relative; padding-left: 1rem; font-size: 0.95rem; }
 .pubs ul li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
 .pubs ul li b { font-weight: 600; }
-.figs { grid-column: 1 / -1; margin-top: 1.1rem; display: grid; gap: 1rem; }
+.figs { grid-column: 1 / -1; margin-top: 1.1rem; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; padding-bottom: 0.8rem; scrollbar-width: thin; scrollbar-color: var(--accent) var(--line); }
 .figs.two { grid-template-columns: 1fr 1fr; align-items: start; }
-.fig { margin: 0; min-width: 0; }
+.fig { margin: 0; min-width: 0; flex: 0 0 92%; scroll-snap-align: start; }
+.pubs > li:nth-child(1) .fig:nth-child(3) { flex-basis: 64%; }
+.pubs > li:nth-child(2) .fig:nth-child(1) { flex-basis: 62%; }
+.pubs > li:nth-child(2) .fig:nth-child(2) { flex-basis: 80%; }
+.pubs > li:nth-child(1) .fig:nth-child(1), .pubs > li:nth-child(2) .fig:nth-child(2) { align-self: center; }
+.pubs > li:nth-child(1) .fig:nth-child(n+2) { flex: 0 0 auto; width: min-content; }
+.pubs > li:nth-child(1) .fig:nth-child(n+2) img { width: auto; max-width: none; height: min(34vh, 22rem); }
 .fig.wide { grid-column: 1 / -1; }
 .fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .fig figcaption { margin-top: 0.4rem; font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
@@ -130,6 +136,11 @@ footer { max-width: var(--col); margin: 3.5rem auto 0; padding: 1.25rem 1.25rem 
   .entry, .pubs > li, .contact-row { grid-template-columns: 1fr; }
   .pubs > li { padding: 1.1rem 1rem 1.2rem; }
   .figs.two { grid-template-columns: 1fr; }
+  #publications { width: calc(100vw - 2.5rem); }
+  .fig { flex-basis: 88%; }
+  .pubs > li:nth-child(1) .fig:nth-child(3), .pubs > li:nth-child(2) .fig:nth-child(1), .pubs > li:nth-child(2) .fig:nth-child(2) { flex-basis: 82%; }
+  .pubs > li:nth-child(1) .fig:nth-child(n+2) { flex-basis: 82%; width: auto; }
+  .pubs > li:nth-child(1) .fig:nth-child(n+2) img { width: 100%; height: auto; }
   #publications > h2 { font-size: 1.6rem; }
 }
 </style>
